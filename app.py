@@ -1,7 +1,6 @@
 import sqlite3
 import re
 import math
-import time
 from flask import Flask
 from flask import redirect, render_template, request, session, flash, abort
 import secrets
@@ -336,7 +335,6 @@ def update_review():
     check_csrf()
 
     review_id = request.form["review_id"]
-    print(review_id)
     review = reviews.get_review_by_id(review_id)
     if not review:
         abort(404)
@@ -350,7 +348,7 @@ def update_review():
 
     reviews.update_review(review_id, difficulty, workload, rating, feedback)
 
-    flash("Kurssin arvostelua muokattu onnistuneesti!", "sucess")
+    flash("Kurssin arvostelua muokattu onnistuneesti!", "success")
     return redirect("/course/" + str(review["course_id"]) + "/show_review")
 
 

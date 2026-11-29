@@ -10,17 +10,6 @@ def add_course(name, code, grade, credits, user_id, classes):
     for title, value in classes:
         db.execute(sql, [course_id, title, value])
 
-
-def get_courses():
-    sql = """
-        SELECT courses.id, courses.name, courses.code, courses.credits, users.username, user_id
-        FROM courses
-        JOIN users ON courses.user_id = users.id
-        ORDER BY courses.id DESC
-    """
-    return db.query(sql)
-
-
 def get_course(course_id):
     sql = """SELECT courses.id,
                     courses.name,
@@ -35,6 +24,7 @@ def get_course(course_id):
 
     result = db.query(sql, [course_id])
     return result[0] if result else None
+
 
 def get_review(course_id):
     sql = """
@@ -75,7 +65,7 @@ def update_course(course_id, name, code, grade, credits, classes):
     sql = "DELETE FROM course_classes WHERE course_id = ?"
     db.execute(sql, [course_id])
 
-    sql = "INSERT INTO course_classes (course_id, title, value)VALUES (?, ?, ?)"
+    sql = "INSERT INTO course_classes (course_id, title, value) VALUES (?, ?, ?)"
     for title, value in classes:
         db.execute(sql, [course_id, title, value])
 
