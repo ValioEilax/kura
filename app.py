@@ -257,13 +257,26 @@ def login():
 
 @app.route("/course/<int:course_id>/new_review")
 def new_review(course_id):
+    require_login()
+    
     course = courses.get_course(course_id)
+    if not course: 
+        abort(404)
+    if course["user_id"] != session["user_id"]: 
+        abort(403)
+    
     return render_template("new_review.html", course=course)
 
 @app.route("/course/<int:course_id>/create_review", methods=["POST"])
 def create_review(course_id):
     require_login()
     check_csrf()
+    
+    course = courses.get_course(course_id)
+    if not course: 
+        abort(404)
+    if course["user_id"] != session["user_id"]: 
+        abort(403)
 
     difficulty = request.form["difficulty"]
     workload = request.form["workload"]
@@ -358,6 +371,8 @@ def add_comment(review_id):
     check_csrf()
     
     review = reviews.get_review_by_id(review_id)
+    if not review: 
+        abort(404)
 
     content = request.form["content"].strip()
 
