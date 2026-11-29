@@ -40,10 +40,14 @@
         <p class="comment-content">{{ comment.content }}</p>
 
         {% if session.user_id == comment.user_id %}
-          <form action="/comment/{{ comment.id }}/delete" method="post" class="comment-delete">
-            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-            <button type="submit" onclick="return confirm('Haluatko varmasti poistaa kommentin?')">Poista</button>
-          </form>
+        <details class="comment-delete">
+            <summary>Poista</summary>
+            <form action="/comment/{{ comment.id }}/delete" method="post">
+              <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+              <p>Haluatko varmasti poistaa kommentin?</p>
+              <button type="submit">Kyllä, poista</button>
+            </form>
+          </details>
         {% endif %}
       </article>
     {% endfor %}
