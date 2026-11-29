@@ -14,7 +14,7 @@ def get_courses(user_id):
     SELECT id, name, code, credits, grade,
            SUM(credits) OVER() as total_credits, 
            /* Weighted average calculated across all rows */
-           (SUM(grade * credits) OVER() * 1.0 / SUM(credits) OVER()) as grade_avg 
+          COALESCE(SUM(grade * credits) OVER() * 1.0 / NULLIF(SUM(credits) OVER(), 0), 0) AS grade_avg
     FROM courses 
     WHERE user_id = ?"""
     return db.query(sql, [user_id])
