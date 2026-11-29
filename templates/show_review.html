@@ -57,6 +57,7 @@
 
   <hr>
   <h4>Lisää kommentti</h4>
+  {% if session.user_id %}
   <form action="/review/{{ review.id }}/comment" method="post">
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
     <p>
@@ -67,5 +68,8 @@
       <button type="submit">Lähetä kommentti</button>
     </p>
   </form>
+  {% else %}
+    <p><a href="/login">Kirjaudu sisään</a> kommentoidaksesi arvostelua.</p>
+  {% endif %}
 
 {% endblock %}
