@@ -11,10 +11,12 @@
 
   {% if session.username %}
     <p>Olet jo kirjautunut nimellä {{ session.username }}, id-numerosi on {{ session.user_id }}</p>
-    <p><a href="{{ url_for('logout') }}">Kirjaudu ulos</a></p>
+    <form action="{{ url_for('logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <button type="submit">Kirjaudu ulos</button>
+    </form>
   {% else %}
     <form action="{{ url_for('login') }}" method="post">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <p>
         <label for="username">Tunnus:</label><br>
         <input id="username" type="text" name="username" required>
