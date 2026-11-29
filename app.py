@@ -394,9 +394,7 @@ def delete_comment(comment_id):
 
     return redirect("/course/" + str(review["course_id"]) + "/show_review")
 
-@app.route("/logout", methods=["POST"])
+@app.route("/logout")
 def logout():
-    require_login()
-    check_csrf()
     session.clear()
     return redirect("/")
