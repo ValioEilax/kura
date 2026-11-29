@@ -119,7 +119,6 @@ def create_course():
     if course_credits < 0 or course_credits > 30 or grade < 0 or grade > 5:
         abort(403)
 
-
     all_classes = courses.get_all_classes()
     classes = []
     for entry in request.form.getlist("classes"):
@@ -132,7 +131,7 @@ def create_course():
             if class_value not in all_classes[class_title]:
                 abort(403)
             classes.append((class_title, class_value))
- 
+
     user_id = session["user_id"]
 
     courses.add_course(name, code, grade, course_credits, user_id, classes)
@@ -293,18 +292,28 @@ def new_review(course_id):
 def create_review(course_id):
     require_login()
     check_csrf()
-    
+
+    user_id = session["user_id"]
+
     course = courses.get_course(course_id)
     if not course: 
         abort(404)
-    if course["user_id"] != session["user_id"]: 
+    if course["user_id"] != user_id: 
+        abort(403)
+        
+    try:
+        difficulty = int(request.form["difficulty"])
+        workload = int(request.form["workload"])
+        rating = int(request.form["rating"])
+    except ValueError:
         abort(403)
 
-    difficulty = request.form["difficulty"]
-    workload = request.form["workload"]
-    rating = request.form["rating"]
-    feedback = request.form["feedback"]
-    user_id = session["user_id"]
+    if difficulty < 1 or difficulty > 5 or workload < 1 or workload > 112 or rating < 0 or rating > 5:
+        abort(403)
+
+    feedback = request.form["feedback"].strip()
+    if not feedback or len(feedback) > 1000:
+        abort(403)
 
     if reviews.user_has_reviewed(course_id, user_id):
         flash("Olet jo jättänyt palautteen tälle kurssille.", "error")
@@ -376,10 +385,19 @@ def update_review():
     if review["user_id"] != session["user_id"]:
         abort(403)
 
-    difficulty = request.form["difficulty"]
-    workload = request.form["workload"]
-    rating = request.form["rating"]
-    feedback = request.form["feedback"]
+    try:
+        difficulty = int(request.form["difficulty"])
+        workload = int(request.form["workload"])
+        rating = int(request.form["rating"])
+    except ValueError:
+        abort(403)
+
+    if difficulty < 1 or difficulty > 5 or workload < 1 or workload > 112 or rating < 0 or rating > 5:
+        abort(403)
+
+    feedback = request.form["feedback"].strip()
+    if not feedback or len(feedback) > 1000:
+        abort(403)
 
     reviews.update_review(review_id, difficulty, workload, rating, feedback)
 
