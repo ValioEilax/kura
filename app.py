@@ -104,25 +104,36 @@ def create_course():
     require_login()
     check_csrf()
 
-    name = request.form["name"]
+    name = request.form["name"].strip()
     if not name or len(name) > 50:
         abort(403)
-    code = request.form["code"]
-    course_credits = request.form["credits"]
-    grade = request.form["grade"]
-    user_id = session["user_id"]
+    code = request.form["code"].strip()
+    if not code or len(code) > 20:
+        abort(403)
+    try:
+        course_credits = int(request.form["credits"])
+        grade = int(request.form["grade"])
+    except ValueError:
+        abort(403)
+
+    if course_credits < 0 or course_credits > 30 or grade < 0 or grade > 5:
+        abort(403)
+
 
     all_classes = courses.get_all_classes()
-
     classes = []
     for entry in request.form.getlist("classes"):
         if entry:
-            title, value = entry.split(":")
-            if title not in all_classes:
+            if ":" not in entry:
                 abort(403)
-            if value not in all_classes[title]:
+            class_title, class_value = entry.split(":", 1)
+            if class_title not in all_classes:
                 abort(403)
-            classes.append((title, value))
+            if class_value not in all_classes[class_title]:
+                abort(403)
+            classes.append((class_title, class_value))
+ 
+    user_id = session["user_id"]
 
     courses.add_course(name, code, grade, course_credits, user_id, classes)
 
@@ -141,22 +152,33 @@ def update_course():
     if course["user_id"] != session["user_id"]:
         abort(403)
 
-    name = request.form["name"]
-    code = request.form["code"]
-    course_credits = request.form["credits"]
-    grade = request.form["grade"]
+    name = request.form["name"].strip()
+    if not name or len(name) > 50:
+        abort(403)
+    code = request.form["code"].strip()
+    if not code or len(code) > 20:
+        abort(403)
+    try:
+        course_credits = int(request.form["credits"])
+        grade = int(request.form["grade"])
+    except ValueError:
+        abort(403)
+
+    if course_credits < 0 or course_credits > 30 or grade < 0 or grade > 5:
+        abort(403)
 
     all_classes = courses.get_all_classes()
-
     classes = []
     for entry in request.form.getlist("classes"):
         if entry:
-            title, value = entry.split(":")
-            if title not in all_classes:
+            if ":" not in entry:
                 abort(403)
-            if value not in all_classes[title]:
+            class_title, class_value = entry.split(":", 1)
+            if class_title not in all_classes:
                 abort(403)
-            classes.append((title, value))
+            if class_value not in all_classes[class_title]:
+                abort(403)
+            classes.append((class_title, class_value))
 
     courses.update_course(course_id, name, code, grade, course_credits, classes)
 
