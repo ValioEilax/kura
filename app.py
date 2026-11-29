@@ -3,27 +3,22 @@ import re
 import math
 import time
 from flask import Flask
-from flask import redirect, render_template, request, session, flash, abort, g
-from flask_wtf.csrf import CSRFProtect, CSRFError
+from flask import redirect, render_template, request, session, flash, abort
+import secrets
 import config
 import courses
 import reviews
 import users
 
-
-
-
 app = Flask(__name__)
 app.secret_key = config.secret_key
-csrf = CSRFProtect(app)
-
-@app.errorhandler(CSRFError)
-def handle_csrf_error(error):
-    return render_template('csrf_error.html', reason=error.description), 400
-
 
 def require_login():
     if "user_id" not in session:
+        abort(403)
+        
+def check_csrf():
+    if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
 
 PER_PAGE_COURSES = 5
@@ -108,7 +103,7 @@ def new_course():
 @app.route("/create_course", methods=["POST"])
 def create_course():
     require_login()
-
+    check_csrf()
 
     name = request.form["name"]
     if not name or len(name) > 50:
@@ -138,6 +133,7 @@ def create_course():
 @app.route("/update_course", methods=["POST"])
 def update_course():
     require_login()
+    check_csrf()
 
     course_id = request.form["course_id"]
     course = courses.get_course(course_id)
@@ -205,6 +201,7 @@ def remove_course(course_id):
         return render_template("remove_course.html", course=course)
 
     if request.method == "POST":
+        check_csrf()
         if "remove" in request.form:
             courses.remove_course(course_id)
             return redirect("/")
@@ -252,6 +249,7 @@ def login():
         if user_id:
             session["user_id"] = user_id
             session["username"] = username
+            session["csrf_token"] = secrets.token_hex(16)
             return redirect("/")
         else:
             flash("VIRHE: väärä tunnus tai salasana")
@@ -266,6 +264,7 @@ def new_review(course_id):
 @app.route("/course/<int:course_id>/create_review", methods=["POST"])
 def create_review(course_id):
     require_login()
+    check_csrf()
 
     difficulty = request.form["difficulty"]
     workload = request.form["workload"]
@@ -297,6 +296,7 @@ def show_review(course_id):
 @app.route("/remove_review/<int:review_id>", methods=["GET", "POST"])
 def remove_review(review_id):
     require_login()
+    
     review = reviews.get_review_by_id(review_id)
     if not review:
         abort(404)
@@ -306,10 +306,11 @@ def remove_review(review_id):
     if request.method == "GET":
         return render_template("remove_review.html", review=review)
 
-
-    if "remove" in request.form:
-        reviews.remove_review(review_id)
-        flash("Kurssin arvostelu poistettu onnistuneesti!", "success")
+    if request.method == "POST":
+        check_csrf()
+        if "remove" in request.form:
+            reviews.remove_review(review_id)
+            flash("Kurssin arvostelu poistettu onnistuneesti!", "success")
 
     if request.form.get("back"):
         return redirect(f"/course/{review['course_id']}/show_review")
@@ -332,6 +333,7 @@ def edit_review(review_id):
 @app.route("/update_review", methods=["POST"])
 def update_review():
     require_login()
+    check_csrf()
 
     review_id = request.form["review_id"]
     print(review_id)
@@ -355,6 +357,8 @@ def update_review():
 @app.route("/review/<int:review_id>/comment", methods=["POST"])
 def add_comment(review_id):
     require_login()
+    check_csrf()
+    
     review = reviews.get_review_by_id(review_id)
 
     content = request.form["content"].strip()
@@ -373,6 +377,7 @@ def add_comment(review_id):
 @app.route("/comment/<int:comment_id>/delete", methods=["POST"])
 def delete_comment(comment_id):
     require_login()
+    check_csrf()
 
     comment = reviews.get_comment_by_id(comment_id)
 
@@ -389,7 +394,9 @@ def delete_comment(comment_id):
 
     return redirect("/course/" + str(review["course_id"]) + "/show_review")
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
+    require_login()
+    check_csrf()
     session.clear()
     return redirect("/")
