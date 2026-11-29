@@ -35,7 +35,7 @@
       <p>
         {{ class }}: <br />
         <select name="classes">
-          <option value="">(Valitse suoritustapa)</option>
+          <option value="">(valitse {{ class.lower() }})</option>
         {% for option in all_classes[class] %}
           {% if classes[class] == option %}
           <option value="{{ class }}:{{ option }}" selected>{{ option }}</option>

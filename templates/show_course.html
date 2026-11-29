@@ -3,7 +3,7 @@
 {% block title %}Kurssi - {{ course.name }} - Kura{% endblock %}
 
 {% block content %}
- <h2>{{ course.name }}</h1>
+ <h2>{{ course.name }}</h2>
 
   {% for message in get_flashed_messages() %}
     <p><strong>{{ message }}</strong></p>
@@ -45,6 +45,8 @@
         <a class="review-link" href="/course/{{ review.course_id }}/show_review">
           {{ review.name }} {{ "★" * (review.rating | int) }}{{ "☆" * (5 - (review.rating | int)) }}
         </a>
+      </li>
+    </ul>
   {% else %}
         <p class="empty-state">Ei vielä arvostelua kurssista</p>
   {% endif %}
