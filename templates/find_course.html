@@ -15,18 +15,20 @@
 
 {% if query %}
   <h2>Tulokset</h2>
-  <ul>
-    {% for course in results %}
-      <li>
-        <a href="/user/{{ course.user_id }}"><strong>{{ course.username }}</strong></a>
-        |
-        <a href="/course/{{ course.id }}">
-          {{ course.code }} {{ course.name }} ({{ course.credits }} op)
-        </a>
-      </li>
-    {% else %}
-      <p class="empty-state">Haku ei tuottanut tuloksia. Voit hakea kursseja nimen, koodin tai käyttäjänimen perusteella.</p>
-    {% endfor %}
-  </ul>
+  {% if results %}
+    <ul>
+      {% for course in results %}
+        <li>
+          <a href="/user/{{ course.user_id }}"><strong>{{ course.username }}</strong></a>
+          |
+          <a href="/course/{{ course.id }}">
+            {{ course.code }} {{ course.name }} ({{ course.credits }} op)
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-state">Haku ei tuottanut tuloksia. Voit hakea kursseja nimen, koodin tai käyttäjänimen perusteella.</p>
+  {% endif %}
 {% endif %}
 {% endblock %}

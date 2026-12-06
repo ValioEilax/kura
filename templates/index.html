@@ -3,7 +3,7 @@
 {% block title %}Kura - Kurssien Arvostelut{% endblock %}
 
 {% block content %}
-<main class="site-main">
+<div class="site-main">
   <section class="section courses-section">
     <h2 class="section-title">Yhteisön suorittamia kursseja</h2>
     {% if courses %}
@@ -16,6 +16,7 @@
           </li>
         {% endfor %}
       </ul>
+
       
       <div class="pagination">
         {% if c_page > 1 %}
@@ -71,5 +72,5 @@
       <p class="empty-state">Ei vielä arvosteluja kursseista</p>
     {% endif %}
   </section>
-</main>
+</div>
 {% endblock %}

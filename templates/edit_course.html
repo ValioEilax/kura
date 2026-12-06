@@ -33,8 +33,8 @@
 
     {% for class in all_classes %}
       <p>
-        {{ class }}: <br />
-        <select name="classes">
+        <label for="class{{ class }}">{{ class }}</label>: <br />
+        <select name="classes" id="class{{ class }}">
           <option value="">(valitse {{ class.lower() }})</option>
         {% for option in all_classes[class] %}
           {% if classes[class] == option %}
