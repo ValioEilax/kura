@@ -238,22 +238,35 @@ def register():
 
 @app.route("/create", methods=["POST"])
 def create():
-    username = request.form["username"]
+    username = request.form["username"].strip()
     password1 = request.form["password1"]
     password2 = request.form["password2"]
+    
+    if not username:
+        flash("VIRHE: Käyttäjätunnus ei voi olla tyhjä.")
+        return render_template("login.html", username=username)
+        
+    if not re.match("^[a-zA-Z0-9_]+$", username):
+        flash("VIRHE: Tunnus voi sisältää vain kirjaimia, numeroita ja alaviivoja.")
+        return render_template("register.html", username=username)
+
+    if len(username) > 30:
+        flash("VIRHE: Käyttäjätunnuksen maksimipituus on 30")
+        return render_template("register.html", username=username)
+
+    if not password1:
+        flash("VIRHE: Syötä salasana.")
+        return render_template("register.html", username=username)
+
     if password1 != password2:
         flash("VIRHE: salasanat eivät täsmää")
-        return render_template("register.html")
-
-    if not re.match("^[a-zA-Z0-9_]*$", username):
-        flash("Tunnus voi sisältää vain kirjaimia, numeroita ja alaviivoja.")
-        return render_template("register.html")
+        return render_template("register.html", username=username)
 
     try:
         users.create_user(username, password1)
     except sqlite3.IntegrityError:
         flash("VIRHE: Valitsemasi tunnus on jo varattu")
-        return render_template("register.html")
+        return render_template("register.html", username=username)
 
     flash("Tunnus luotu onnistuneesti! Voit nyt kirjautua sisään.")
     return redirect("/login")
@@ -275,7 +288,7 @@ def login():
             return redirect("/")
         else:
             flash("VIRHE: väärä tunnus tai salasana")
-            return render_template("login.html")
+            return render_template("login.html", username=username)
 
 
 @app.route("/course/<int:course_id>/new_review")
