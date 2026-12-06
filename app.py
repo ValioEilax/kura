@@ -107,11 +107,19 @@ def create_course():
     check_csrf()
 
     name = request.form["name"].strip()
-    if not name or len(name) > 50:
+    if not name:
+        flash("VIRHE: Kurssin nimi ei voi olla tyhjä.")
+        return redirect("/new_course")
+    if len(name) > 50:
         abort(403)
+        
     code = request.form["code"].strip()
-    if not code or len(code) > 20:
+    if not code: 
+        flash("VIRHE: Kurssin koodi ei voi olla tyhjä.")
+        return redirect("/new_course")
+    if len(code) > 20:
         abort(403)
+        
     try:
         course_credits = int(request.form["credits"])
         grade = int(request.form["grade"])
@@ -154,11 +162,19 @@ def update_course():
         abort(403)
 
     name = request.form["name"].strip()
-    if not name or len(name) > 50:
+    if not name: 
+        flash("VIRHE: Kurssin nimi ei voi olla tyhjä.")
+        return redirect("/edit_course/" + str(course_id))
+    if len(name) > 50:
         abort(403)
+        
     code = request.form["code"].strip()
-    if not code or len(code) > 20:
+    if not code:
+        flash("VIRHE: Kurssin koodi ei voi olla tyhjä.")
+        return redirect("/edit_course/" + str(course_id))
+    if len(code) > 20:
         abort(403)
+        
     try:
         course_credits = int(request.form["credits"])
         grade = int(request.form["grade"])
@@ -244,7 +260,7 @@ def create():
     
     if not username:
         flash("VIRHE: Käyttäjätunnus ei voi olla tyhjä.")
-        return render_template("login.html", username=username)
+        return render_template("register.html", username=username)
         
     if not re.match("^[a-zA-Z0-9_]+$", username):
         flash("VIRHE: Tunnus voi sisältää vain kirjaimia, numeroita ja alaviivoja.")
@@ -327,7 +343,10 @@ def create_review(course_id):
         abort(403)
 
     feedback = request.form["feedback"].strip()
-    if not feedback or len(feedback) > 1000:
+    if not feedback:
+        flash("VIRHE: Palaute ei voi olla tyhjä.")
+        return redirect("/course/" + str(course_id) + "/new_review")
+    if len(feedback) > 1000:
         abort(403)
 
     if reviews.user_has_reviewed(course_id, user_id):
@@ -411,7 +430,10 @@ def update_review():
         abort(403)
 
     feedback = request.form["feedback"].strip()
-    if not feedback or len(feedback) > 1000:
+    if not feedback:
+        flash("VIRHE: Palaute ei voi olla tyhjä.")
+        return redirect("/edit_review/" + str(review_id))
+    if len(feedback) > 1000:
         abort(403)
 
     reviews.update_review(review_id, difficulty, workload, rating, feedback)

@@ -3,6 +3,12 @@
 {% block title %}Lisää kurssi - Kura{% endblock %}
 
 {% block content %}
+
+{% for message in get_flashed_messages() %}
+<p><strong>{{ message }}</strong></p>
+{% endfor %}
+
+
 <form action="{{ url_for('create_course') }}" method="post">
   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
   <p>
@@ -24,6 +30,8 @@
     <label for="credits">Opintopisteet:</label><br>
     <input id="credits" type="number" name="credits" min="0" required> op
   </p>
+
+
 
   {% for class in classes %}
   <p>

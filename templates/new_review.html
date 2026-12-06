@@ -3,6 +3,11 @@
 {% block title %}Lisää arvostelu - Kura{% endblock %}
 
 {% block content %}
+
+{% for message in get_flashed_messages() %}
+<p><strong>{{ message }}</strong></p>
+{% endfor %}
+
   <h2>Arvostele kurssi: {{ course.name }}</h2>
 
   <form action="/course/{{ course.id }}/create_review" method="post">
