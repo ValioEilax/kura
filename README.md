@@ -94,19 +94,6 @@ Sovellus on suojattu kriittisimpiä verkkohaavoittuvuuksia vastaan:
 * **Projektin seuranta:** TODO -tiedosto näkyvillä, jos haluaa nähdä, miten sovelluksen kehitysvaiheet oli jaoteltu. [TODO.md-tiedostosta](https://github.com/ValioEilax/kura/blob/main/todo.md).
 * **Koodin laatu (Pylint):** Sovelluksen lähdekoodi on analysoitu Pylint-työkalulla. Kattava raportti pisteytyksineen ja huomautusten selityksineen löytyy täältä: [pylint-report.md-tiedostosta](https://github.com/ValioEilax/kura/blob/main/pylint-report.md).
 
-
-## Sovelluksen testaus suurella tietomäärällä
-Sovellus on testattu dummy testiainestolla, jonka avulla saadaan selvitettyä sovelluksen suorituskyky, kun tietokannan rivimäärät kasvavat merkittävästi.
-
-Tietokanta täytettiin `seed.py`-skriptillä seuraavilla määrillä:
-
-| Entiteetti | Määrä |
-| :--- | :--- |
-| **Käyttäjät** | 1 000 |
-| **Kurssit** | 100 000 |
-| **Arvostelut** | 100 000 |
-| **Kommentit** | 1 000 000 |
-
 ## Sovelluksen testaus suurella tietomäärällä
 Sovellus on testattu dummy-testiaineistolla, jonka avulla selvitettiin sovelluksen suorituskyky tietokannan rivimäärien kasvaessa merkittävästi.
 
