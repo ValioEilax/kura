@@ -1,9 +1,9 @@
 import sqlite3
 import re
 import math
+import secrets
 from flask import Flask
 from flask import redirect, render_template, request, session, flash, abort
-import secrets
 import config
 import courses
 import reviews
@@ -15,7 +15,7 @@ app.secret_key = config.secret_key
 def require_login():
     if "user_id" not in session:
         abort(403)
-        
+
 def check_csrf():
     if "csrf_token" not in request.form:
         abort(403)
@@ -112,14 +112,14 @@ def create_course():
         return redirect("/new_course")
     if len(name) > 50:
         abort(403)
-        
+
     code = request.form["code"].strip()
-    if not code: 
+    if not code:
         flash("VIRHE: Kurssin koodi ei voi olla tyhjä.")
         return redirect("/new_course")
     if len(code) > 20:
         abort(403)
-        
+
     try:
         course_credits = int(request.form["credits"])
         grade = int(request.form["grade"])
@@ -162,19 +162,19 @@ def update_course():
         abort(403)
 
     name = request.form["name"].strip()
-    if not name: 
+    if not name:
         flash("VIRHE: Kurssin nimi ei voi olla tyhjä.")
         return redirect("/edit_course/" + str(course_id))
     if len(name) > 50:
         abort(403)
-        
+
     code = request.form["code"].strip()
     if not code:
         flash("VIRHE: Kurssin koodi ei voi olla tyhjä.")
         return redirect("/edit_course/" + str(course_id))
     if len(code) > 20:
         abort(403)
-        
+
     try:
         course_credits = int(request.form["credits"])
         grade = int(request.form["grade"])
@@ -257,11 +257,11 @@ def create():
     username = request.form["username"].strip()
     password1 = request.form["password1"]
     password2 = request.form["password2"]
-    
+
     if not username:
         flash("VIRHE: Käyttäjätunnus ei voi olla tyhjä.")
         return render_template("register.html", username=username)
-        
+
     if not re.match("^[a-zA-Z0-9_]+$", username):
         flash("VIRHE: Tunnus voi sisältää vain kirjaimia, numeroita ja alaviivoja.")
         return render_template("register.html", username=username)
@@ -310,13 +310,13 @@ def login():
 @app.route("/course/<int:course_id>/new_review")
 def new_review(course_id):
     require_login()
-    
+
     course = courses.get_course(course_id)
-    if not course: 
+    if not course:
         abort(404)
-    if course["user_id"] != session["user_id"]: 
+    if course["user_id"] != session["user_id"]:
         abort(403)
-    
+
     return render_template("new_review.html", course=course)
 
 @app.route("/course/<int:course_id>/create_review", methods=["POST"])
@@ -327,11 +327,11 @@ def create_review(course_id):
     user_id = session["user_id"]
 
     course = courses.get_course(course_id)
-    if not course: 
+    if not course:
         abort(404)
-    if course["user_id"] != user_id: 
+    if course["user_id"] != user_id:
         abort(403)
-        
+
     try:
         difficulty = int(request.form["difficulty"])
         workload = int(request.form["workload"])
@@ -339,7 +339,7 @@ def create_review(course_id):
     except ValueError:
         abort(403)
 
-    if difficulty < 1 or difficulty > 5 or workload < 1 or workload > 112 or rating < 0 or rating > 5:
+    if not (1 <= difficulty <= 5 and 1 <= workload <= 112 and 0 <= rating <= 5):
         abort(403)
 
     feedback = request.form["feedback"].strip()
@@ -373,7 +373,7 @@ def show_review(course_id):
 @app.route("/remove_review/<int:review_id>", methods=["GET", "POST"])
 def remove_review(review_id):
     require_login()
-    
+
     review = reviews.get_review_by_id(review_id)
     if not review:
         abort(404)
@@ -426,7 +426,7 @@ def update_review():
     except ValueError:
         abort(403)
 
-    if difficulty < 1 or difficulty > 5 or workload < 1 or workload > 112 or rating < 0 or rating > 5:
+    if not (1 <= difficulty <= 5 and 1 <= workload <= 112 and 0 <= rating <= 5):
         abort(403)
 
     feedback = request.form["feedback"].strip()
@@ -446,9 +446,9 @@ def update_review():
 def add_comment(review_id):
     require_login()
     check_csrf()
-    
+
     review = reviews.get_review_by_id(review_id)
-    if not review: 
+    if not review:
         abort(404)
 
     content = request.form["content"].strip()

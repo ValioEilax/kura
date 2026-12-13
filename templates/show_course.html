@@ -16,10 +16,9 @@
       {% endif %}
     </p>
     <p>
-      <a href="/edit_course/{{ course.id }}">Muokkaa kurssia</a>
-      <a href="/remove_course/{{ course.id }}">Poista kurssi</a>
+      <a href="/edit_course/{{ course.id }}">Muokkaa</a>
+      <a href="/remove_course/{{ course.id }}">Poista</a>
     </p>
-
   {% endif %}
 
   <p><strong>Koodi:</strong> {{ course.code }}</p>
@@ -38,7 +37,7 @@
     </div>
   {% endif %}
 
-  <p><strong>Arvostelu:</strong></p>
+<p><strong>Arvostelu:</strong></p>
   {% if review %}
     <ul class="review-list">
       <li class="review-item">
@@ -48,7 +47,7 @@
       </li>
     </ul>
   {% else %}
-        <p class="empty-state">Ei vielä arvostelua kurssista</p>
+    <p class="empty-state">Ei vielä arvostelua kurssista</p>
   {% endif %}
 
 {% endblock %}

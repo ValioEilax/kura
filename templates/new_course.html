@@ -18,7 +18,7 @@
 
   <p>
     <label for="code">Kurssin koodi:</label><br>
-    <input id="code" type="text" name="code" size="16" required>
+    <input id="code" type="text" name="code" size="16" maxlength="20" required>
   </p>
 
   <p>
@@ -27,10 +27,9 @@
   </p>
 
   <p>
-    <label for="credits">Opintopisteet:</label><br>
-    <input id="credits" type="number" name="credits" min="0" required> op
+    <label for="credits">Opintopisteet (0–30):</label><br>
+    <input id="credits" type="number" name="credits" min="0" max="30" required> op
   </p>
-
 
 
   {% for class in classes %}
