@@ -84,6 +84,8 @@ users.py:22:0: C0116: Missing function or method docstring (missing-function-doc
 users.py:32:0: C0116: Missing function or method docstring (missing-function-docstring)
 users.py:39:0: C0116: Missing function or method docstring (missing-function-docstring)
 users.py:47:4: R1705: Unnecessary "else" after "return" (no-else-return)
+------------------------------------------------------------------
+Your code has been rated at 8.35/10 (previous run: 8.35/10, +0.00)
 ```
 
 Käydään seuraavaksi läpi tarkemmin raportin sisältö ja perustellaan, miksi kyseisiä asioita ei ole korjattu sovelluksessa.
