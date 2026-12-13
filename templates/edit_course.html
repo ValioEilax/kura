@@ -13,7 +13,7 @@
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
     <p>
       <label for="name">Kurssin nimi:</label><br>
-      <input id="name" type="text" name="name" size="48" required value="{{ course.name }}">
+      <input id="name" type="text" name="name" size="48" maxlength="50" required value="{{ course.name }}">
     </p>
 
     <p>
