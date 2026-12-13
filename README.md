@@ -69,7 +69,6 @@ Sovellus on nyt käytettävissä osoitteessa: http://127.0.0.1:5000
 
 ## Jatkokehitysideoita
 * **Sivutus:** Tällä hetkellä sivutus on toteutettu vain etusivulle. Jatkokehityksessä sivutus kehitetään Haku- ja käyttäjäprofiilisivuille sekä arvostelujen kommentteihin.
-* **Paremmat testit suurella tietomäärällä:** Nykyisest testit lähinnä testaavat sovelluksen etusivun toimivuutta, kun tietomäärä on suuri. Tulevat testit kattaa myös haun ja kommenttiosion toimivuuden suurella tietomäärällä. 
 
 ## Tekniset tiedot
 * **Ohjelmointikieli:** Python
@@ -123,10 +122,11 @@ Yksittäisen arvostelun avaaminen ja siihen liittyvien kommenttien lataaminen on
   - Ilman indeksiä: `0.055 s` (55 ms)
   - Indeksin kanssa: `0.006 s` (6 ms)
   - Indeksointi nopeutti arvostelusivun lataamista lähes 9-kertaiseksi.
+ 
 #### 3. Hakutoiminto - HIDAS
 Hakutoiminto on testatun kokonaisuuden ainoa osa-alue, jossa suuri datamäärä aiheuttaa isompaa viivettä. Kun hakutuloksia on paljon (esim. `seed.py`-skriptin täytön jälkeen haku "TKT"), vasteaika nousee noin yhteen sekuntiin.
 ```
-127.0.0.1 - - [01/Mar/2026 15:29:36] "GET /search?query=TKT HTTP/1.1" 200 -
+127.0.0.1 - - [01/Mar/2026 15:29:36] "GET /find_course?query=TKT HTTP/1.1" 200 -
 elapsed time: 1.03 s
 ```
 - **Optimointi** Hakua voitaisiin optimoida käyttämällä SQL-sivutusta (`LIMIT` ja `OFFSET`), jolloin sivulle ladattaisiin kerralla huomattavasti pienempi määrä tuloksia.
