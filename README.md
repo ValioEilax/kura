@@ -21,7 +21,7 @@
 
 * **Sosiaalinen syöte:** Käyttäjä voi nähdä myös muiden käyttäjien suorittamia kursseja sekä heidän arvosteluja omalla etusivullaan.
 
-* **Keskustelu ja kommentointi:** Arvosteluihin on mahdollista lisätä kommentteja (toisen tason toissijainen kohde).
+- **Keskustelu ja kommentointi:** Kirjautunut käyttäjä voi lisätä kommentteja (toisen tason toissijainen kohde) sekä omiin että muiden käyttäjien kurssiarvosteluihin ja poistaa omia kommenttejaan.
   
 *  **Sivutus (Pagination):** Etusivulla näkyvät listaukset lisätyistä kursseista sekä arvosteluista ovat toteutettu sivutettuna suuren tietomäärän hallitsemiseksi.
 
@@ -107,19 +107,35 @@ Tietokanta täytettiin `seed.py`-skriptillä seuraavilla määrillä:
 | **Arvostelut** | 100 000 |
 | **Kommentit** | 1 000 000 |
 
+## Sovelluksen testaus suurella tietomäärällä
+Sovellus on testattu dummy-testiaineistolla, jonka avulla selvitettiin sovelluksen suorituskyky tietokannan rivimäärien kasvaessa merkittävästi.
+
+Tietokanta täytettiin `seed.py`-skriptillä seuraavilla määrillä:
+
+| Entiteetti | Määrä |
+| :--- | :--- |
+| **Käyttäjät** | 1 000 |
+| **Kurssit** | 100 000 |
+| **Arvostelut** | 100 000 |
+| **Kommentit** | 1 000 000 |
+
 ### Testitulokset ja havainnot
 
 #### 1. Sivujen lataus (Sivutus) - NOPEA
-Etusivun ja listausten lataaminen on erittäin nopeaa (alle 50ms). 
-- **Tekniikka:** Sovelluksessa käytetään SQL-sivutusta (`LIMIT` ja `OFFSET`), jolloin kerrallaan ladataan vain 10 riviä.
-- **Optimointi:** Kurssien kysely käyttää `ORDER BY id` -komentoa. Koska `id` on pääavain (Primary Key), SQLite hyödyntää sen automaattista indeksiä, mikä tekee järjestämisestä välitöntä jopa 100 000 rivin joukosta. Arvostelut järjestetään `created_at`-sarakkeen mukaan.
+Etusivun ja listausten lataaminen on erittäin nopeaa (alle 50 ms).
+- **Tekniikka:** Sovelluksessa käytetään SQL-sivutusta (`LIMIT` ja `OFFSET`), jolloin etusivulle ladataan kerrallaan vain 5 kurssia ja 5 arvostelua (yhteensä 10 riviä).
+- **Optimointi:** Sekä kurssien että arvostelujen kyselyt käyttävät pääavaimen mukaista järjestystä (`ORDER BY c.id DESC` ja `ORDER BY r.id DESC`). Koska `id` on pääavain (Primary Key), SQLite hyödyntää sen automaattista indeksiä, mikä tekee järjestämisestä välitöntä jopa 100 000 rivin joukosta.
 
 #### 2. Arvostelun avaaminen ja kommentit - NOPEA
-Yksittäisen arvostelun avaaminen ja siihen liittyvien kommenttien lataaminen on välitöntä, vaikka kommentteja on yhteensä miljoona.
+Yksittäisen arvostelun avaaminen ja siihen liittyvien kommenttien lataaminen on välitöntä, vaikka kommentteja on tietokannassa yhteensä miljoona.
 - **Optimointi:** Kommenttien hakuun on luotu erillinen indeksi:
   ```sql
   CREATE INDEX idx_review_comments ON comments (review_id);
   ```
+- **Mittaustulos (`/course/1/show_review`, 1 000 000 kommenttia):**
+  - Ilman indeksiä: `0.055 s` (55 ms)
+  - Indeksin kanssa: `0.006 s` (6 ms)
+  - Indeksointi nopeutti arvostelusivun lataamista lähes 9-kertaiseksi.
 #### 3. Hakutoiminto - HIDAS
 Hakutoiminto on testatun kokonaisuuden ainoa osa-alue, jossa suuri datamäärä aiheuttaa isompaa viivettä. Kun hakutuloksia on paljon (esim. `seed.py`-skriptin täytön jälkeen haku "TKT"), vasteaika nousee noin yhteen sekuntiin.
 ```
